@@ -55,7 +55,7 @@
     display:inline-block;
     margin-bottom: 18px;
   }
-  .eyebrow.on-dark{ color: #FFB088; }
+  .eyebrow.on-dark{ color: var(--color-cone); }
 
   h2.section-title{
     font-family: var(--font-display);
@@ -100,8 +100,10 @@
   }
   .crest{
     display:flex; align-items:center; gap:12px;
-    font-family: var(--font-display);
-    font-size: 20px; letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 17px; letter-spacing: -0.01em;
+    line-height: 1;
   }
   .crest-logo{
     width:40px; height:40px; object-fit:contain; flex-shrink:0;
@@ -171,7 +173,7 @@
     display:grid;
     grid-template-columns: 1.25fr 0.85fr;
     gap:56px;
-    align-items:end;
+    align-items:start;
 }
 
 .hero-inner{
@@ -185,7 +187,6 @@
     z-index:2;
     aspect-ratio: 4/5;
     opacity:0;
-    margin-top:-110px;
     animation:heroFadeUp .9s cubic-bezier(.2,.7,.2,1) forwards;
     animation-delay:.3s;
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='b' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Crect x='14' y='14' width='72' height='72' fill='%23fff' filter='url(%23b)'/%3E%3C/svg%3E");
@@ -215,7 +216,7 @@
 
 @media(max-width:900px){
     .hero-grid{ grid-template-columns:1fr; }
-    .hero-photo{ max-width:320px; margin:-60px auto 0; }
+    .hero-photo{ display:none; }
 }
 
 .hero .eyebrow{
@@ -280,9 +281,11 @@
 
 .stat-label{
     color:rgba(255,255,255,.72);
-    font-size:14px;
+    font-size:13px;
     line-height:1.6;
     text-align:center;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
 }
 
 .hero-anim{
@@ -523,13 +526,13 @@ gap:18px;
 
   /* ===== KONTAKT ===== */
   .contact{ background: var(--color-pitch-deep); color:#fff; padding: 100px 0 60px; }
-  .contact-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .contact-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
   @media(max-width: 860px){ .contact-grid{ grid-template-columns:1fr; } }
 
   .contact-info p.lead{ color: rgba(255,255,255,0.7); font-size:16px; margin: 18px 0 32px; max-width:420px; }
   .contact-list{ display:grid; gap:20px; }
   .contact-list li{ display:flex; gap:14px; align-items:flex-start; }
-  .contact-list .label{ font-size:12.5px; color: rgba(255,255,255,0.55); font-family: var(--font-mono); text-transform:uppercase; letter-spacing:0.06em; }
+  .contact-list .label{ font-size:12.5px; color: var(--color-cone); font-family: var(--font-mono); text-transform:uppercase; letter-spacing:0.06em; }
   .contact-list .val{ font-size:15.5px; font-weight:600; margin-top:2px; }
   .social-row{ display:flex; gap:14px; margin-top: 36px; }
   .social-row a{
@@ -540,7 +543,7 @@ gap:18px;
   .social-row a:hover{ border-color: var(--color-cone); background: rgba(205,169,110,0.14); }
 
   .form-field{ margin-bottom: 18px; }
-  .form-field label{ display:block; font-size:12.5px; font-family: var(--font-mono); text-transform:uppercase; letter-spacing:0.06em; color: rgba(255,255,255,0.55); margin-bottom:8px; }
+  .form-field label{ display:block; font-size:12.5px; font-family: var(--font-mono); text-transform:uppercase; letter-spacing:0.06em; color: var(--color-cone); margin-bottom:8px; }
   .form-field input, .form-field textarea{
     width:100%; background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18);
     border-radius:4px; padding:13px 14px; color:#fff; font-family: var(--font-body); font-size:14.5px;
@@ -603,7 +606,7 @@ gap:18px;
     <div class="hero-inner">
 
       <span class="eyebrow hero-anim d1">
-        Eksperci w rozwoju piłkarzy • Polska &amp; Hiszpania
+        Eksperci w rozwoju piłkarzy • Polska 🇵🇱 &amp; Hiszpania 🇪🇸
       </span>
 
       <h1 class="hero-anim d2">
@@ -1051,7 +1054,7 @@ gap:18px;
     <div class="wrap contact-grid">
       <div class="contact-info reveal">
         <span class="eyebrow on-dark">Kontakt</span>
-        <h2 class="section-title">Umówmy<br>konsultację</h2>
+        <h2 class="section-title">Umów<br>konsultację</h2>
         <p class="lead">Napisz kilka słów o poziomie i celu zawodnika — odezwiemy się z propozycją analizy i dalszych kroków.</p>
         <ul class="contact-list">
           <li>
@@ -1165,6 +1168,36 @@ gap:18px;
   }
   window.addEventListener('scroll', onHeroScroll, { passive: true });
   onHeroScroll();
+
+  // Wyrównanie zdjęcia w hero: góra = eyebrow, dół = góra przycisku CTA
+  const heroEyebrow = document.querySelector('.hero .eyebrow');
+  const heroCta = document.querySelector('.hero-cta');
+  const heroPhoto = document.querySelector('.hero-photo');
+
+  function alignHeroPhoto(){
+    if(!heroEyebrow || !heroCta || !heroPhoto) return;
+
+    if(window.innerWidth <= 900){
+      heroPhoto.style.height = '';
+      return;
+    }
+
+    const topRef = heroEyebrow.getBoundingClientRect().top;
+    const bottomRef = heroCta.getBoundingClientRect().top;
+    const height = (bottomRef - topRef) * 1.5625;
+
+    if(height > 0){
+      heroPhoto.style.height = height + 'px';
+    }
+  }
+
+  window.addEventListener('load', alignHeroPhoto);
+  window.addEventListener('resize', alignHeroPhoto);
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(alignHeroPhoto);
+  }
+  alignHeroPhoto();
+  setTimeout(alignHeroPhoto, 1000);
 
   // Journey track — signature dribble line down the page
   function initTrack(){
